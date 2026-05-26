@@ -1,0 +1,232 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eid Experience Pro</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+    font-family:'Poppins',sans-serif;
+    background: radial-gradient(circle at bottom,#020111,#000);
+    color:white;
+    overflow-x:hidden;
+}
+
+/* Canvas stars */
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:-1;
+}
+
+/* Sections */
+section{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:40px 20px;
+    opacity:0;
+    transform:translateY(80px);
+    transition:1s ease;
+}
+
+section.visible{
+    opacity:1;
+    transform:translateY(0);
+}
+
+/* Responsive text */
+h1{
+    font-size:clamp(2rem,5vw,3.5rem);
+    margin-bottom:20px;
+}
+
+p{
+    font-size:clamp(1rem,2.5vw,1.3rem);
+    max-width:700px;
+    opacity:0.85;
+}
+
+/* Moon */
+.moon{
+    width:min(40vw,180px);
+    height:min(40vw,180px);
+    border-radius:50%;
+    background:radial-gradient(circle at 30% 30%,#fff,#ccc);
+    box-shadow:0 0 60px #fff;
+    margin-bottom:30px;
+    animation:float 5s ease-in-out infinite;
+}
+
+@keyframes float{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-15px);}
+}
+
+/* Button */
+button{
+    padding:12px 25px;
+    border:none;
+    border-radius:30px;
+    background:gold;
+    color:black;
+    font-weight:bold;
+    cursor:pointer;
+    margin-top:20px;
+    transition:.3s;
+}
+button:hover{transform:scale(1.1);}
+
+/* Mobile tweak */
+@media(max-width:600px){
+    section{padding:30px 15px;}
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="stars"></canvas>
+
+<section>
+<h1>The night begins...</h1>
+</section>
+
+<section>
+<div class="moon"></div>
+<h1>The moon rises again</h1>
+<p>A moment of reflection and beauty</p>
+</section>
+
+<section>
+<h1>Eid Mubarak</h1>
+<p>Wishing you all the best on this special day</p>
+</section>
+
+<section>
+<h1 id="nameText"></h1>
+<p id="personalText"></p>
+</section>
+
+<section>
+<h1>Your Message</h1>
+<p id="aiMessage"></p>
+<button onclick="generateAI()">Generate New Message</button>
+</section>
+
+<section>
+<h1>Until we meet again...</h1>
+<p>May your journey be full of light and peace</p>
+</section>
+
+<!-- Audio -->
+<audio id="audio" loop>
+<source src="https://cdn.pixabay.com/audio/2022/03/15/audio_115b9b3f56.mp3">
+</audio>
+
+<script>
+/* Reveal */
+const sections=document.querySelectorAll("section");
+function reveal(){
+sections.forEach(sec=>{
+if(sec.getBoundingClientRect().top < window.innerHeight-80){
+sec.classList.add("visible");
+}
+});
+}
+window.addEventListener("scroll",reveal);
+reveal();
+
+/* Name personalization */
+const params=new URLSearchParams(window.location.search);
+const name=params.get("name")||"Someone Special";
+
+document.getElementById("nameText").innerText="Eid Mubarak, "+name;
+document.getElementById("personalText").innerText=
+"You are a blessing to our lives, and we cherish you every day";
+
+/* AI-style generator */
+const openings=[
+"On this special day,",
+"As the moon shines tonight,",
+"In this beautiful moment,",
+"From afar but from the heart,"
+];
+
+const wishes=[
+"I wish you endless happiness",
+"may your life be filled with peace",
+"may success follow your path",
+"may your dreams come true"
+];
+
+const endings=[
+"today and always.",
+"beyond what you imagine.",
+"in every step you take.",
+"for all the days ahead."
+];
+
+function generateAI(){
+let msg=
+openings[Math.floor(Math.random()*openings.length)]+" "+
+name+", "+
+wishes[Math.floor(Math.random()*wishes.length)]+" "+
+endings[Math.floor(Math.random()*endings.length)];
+
+document.getElementById("aiMessage").innerText=msg;
+}
+generateAI();
+
+/* Stars */
+const canvas=document.getElementById("stars");
+const ctx=canvas.getContext("2d");
+
+function resize(){
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+}
+resize();
+window.addEventListener("resize",resize);
+
+let stars=[];
+for(let i=0;i<150;i++){
+stars.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+r:Math.random()*1.5,
+v:Math.random()*0.3
+});
+}
+
+function draw(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+ctx.fillStyle="white";
+stars.forEach(s=>{
+ctx.beginPath();
+ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+ctx.fill();
+s.y+=s.v;
+if(s.y>canvas.height)s.y=0;
+});
+requestAnimationFrame(draw);
+}
+draw();
+
+/* Audio unlock */
+document.body.addEventListener("click",()=>{
+document.getElementById("audio").play();
+},{once:true});
+</script>
+
+</body>
+</html>
